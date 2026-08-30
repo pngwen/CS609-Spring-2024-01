@@ -1,0 +1,212 @@
+[
+ {
+  "title": "",
+  "bullets": [],
+  "text": [
+   "A STORY ABOUT HOW OUR FILES ARRIVE",
+   "From the Night Watchman\nto the Doorbell",
+   "How Globalscape changes the way our files arrive",
+   "Sainatha Reddy Siripireddy",
+   "EDI Integration  \u00b7  Fitness & Health Management"
+  ],
+  "notes": "Thanks for the few minutes. I want to explain a change we're making to the way files from our health plan partners reach us, and I promise there is no technology on any of these slides. The whole thing is one story: we used to have a night watchman, and now we have a doorbell. If you take one picture away today, take that one. Detail if anybody asks afterward: this is the move of inbound partner file transfers off the legacy Sweeper process on SD-P-SWEEP and onto Globalscape EFT."
+ },
+ {
+  "title": "Why should you care?",
+  "bullets": [
+   "Health plans send us files about their members every day.",
+   "Those files are how we know who is covered.",
+   "A file that is late or missed turns into a person turned away.",
+   "So how the files reach us really does matter."
+  ],
+  "text": [
+   "FITNESS CENTER",
+   "\u201cYou\u2019re not\ncovered.\u201d"
+  ],
+  "notes": "Before any of the how, here is the why. Every day health plans send us files that say who their members are and what they are covered for, and those files feed the systems the fitness centers check against. When a file is late or gets skipped, the very real result is that somebody walks up to a front desk and gets told they are not covered, when they are. That is the whole reason the plumbing is worth ten minutes of your time."
+ },
+ {
+  "title": "Meet the night watchman",
+  "bullets": [
+   "One guard. One truck. One giant ring of keys.",
+   "655 mailboxes scattered all over town.",
+   "Every hour, on the hour, he drives the whole route.",
+   "Most boxes are empty. He checks them anyway."
+  ],
+  "text": [
+   "the same loop, every single hour"
+  ],
+  "notes": "So here is the picture I want in your head. Imagine one night watchman who is responsible for every mailbox in town. He has one truck, one giant ring of keys and a clipboard, and every hour on the hour he drives the entire route. He unlocks a box, looks inside, writes down what he found, locks it back up and moves to the next one. Most of those boxes are empty, and he checks them anyway, forever."
+ },
+ {
+  "title": "What the watchman really is",
+  "bullets": [],
+  "text": [
+   "THE STORY",
+   "WHAT IT ACTUALLY IS",
+   "The watchman",
+   "One old computer in our building \u2014 we call it \u201cthe Sweeper\u201d",
+   "His ring of keys",
+   "One long list of every partner\u2019s mailbox",
+   "His hourly route",
+   "It wakes up every hour and starts down that list",
+   "His clipboard",
+   "It writes down what it found, by hand"
+  ],
+  "notes": "Let me connect the story to the thing that is actually running. The watchman is a single older server sitting in our building, and the process on it is nicknamed the Sweeper; it runs on SD-P-SWEEP. The ring of keys is one long configuration list of every partner mailbox, which lives in the FTP_Process.dbo.inboundmanager table. The hourly route is a scheduled job that wakes up on the hour and walks that list top to bottom, and the clipboard is the log it writes as it goes."
+ },
+ {
+  "title": "",
+  "bullets": [],
+  "text": [
+   "MAILBOXES ON THE ROUTE",
+   "655",
+   "That\u2019s how many mailboxes are still on the watchman\u2019s route today.",
+   "48 of them are on our list to get a doorbell."
+  ],
+  "notes": "This is the number that usually gets people's attention. There are six hundred and fifty-five partner mailboxes on that list today. That is not 655 files, it is 655 stops on the route, and most of them are empty most of the time. Forty-eight of them are the ones on my Fitness inbound tracker, and those are the ones we are moving over to doorbells first. So the scale here is not theoretical, it is the actual list in FTP_Process.dbo.inboundmanager."
+ },
+ {
+  "title": "Problem 1: He checks empty boxes",
+  "bullets": [
+   "Twenty stops on this pass. Two of them have mail.",
+   "The other eighteen were wasted trips.",
+   "Next hour, he makes the same eighteen trips again."
+  ],
+  "text": [
+   "2 stops worth making  \u00b7  18 that were not"
+  ],
+  "notes": "Problem one is wasted effort. On a typical pass only a small handful of boxes have anything in them at all, so almost every stop produces nothing. And then we do the exact same thing an hour later, and an hour after that. Nobody is doing anything wrong here; checking is simply the only way the watchman can find out whether a box has something in it."
+ },
+ {
+  "title": "Problem 2: You wait for his route",
+  "bullets": [
+   "A file shows up at 8:05.",
+   "It sits there until he swings by at 9:00.",
+   "Nobody is late \u2014 the schedule just is what it is.",
+   "Like a school bus: ready at 7:15, bus comes at 7:40."
+  ],
+  "text": [
+   "8:05",
+   "the file lands",
+   "9:00",
+   "he finally comes by",
+   "sitting still"
+  ],
+  "notes": "Problem two is waiting. If a partner drops a file at 8:05 there is nothing wrong with that file, it just sits there until the route comes around at nine. Nobody is late, the schedule is simply the schedule. It is the school bus: you can be standing at the curb at 7:15 and the bus still comes at 7:40. If somebody asks for the real number, the sweep runs hourly, so the worst case is close to a full hour of dead time."
+ },
+ {
+  "title": "Problem 3: One stuck lock holds up the line",
+  "bullets": [
+   "He stops at a mailbox that will not open.",
+   "He stands there jiggling the key.",
+   "Every partner behind him waits their turn."
+  ],
+  "text": [
+   "stuck",
+   "everyone behind him waits"
+  ],
+  "notes": "Problem three is that this is one line, not many. If a single mailbox will not open, because a password changed or the partner's side is down or the connection just hangs, the watchman stands there working on that one while every partner behind him waits their turn. One partner's bad morning quietly becomes everybody's delay. Technically the sweep is sequential, so a hung session can stall the whole pass."
+ },
+ {
+  "title": "Problem 4: He only knows one kind of key",
+  "bullets": [
+   "Our watchman knows exactly one trick: a password.",
+   "Our partners are upgrading their locks.",
+   "Centene switched to a fingerprint-style lock."
+  ],
+  "text": [
+   "Not slower. He could not get in at all.",
+   "the only key he has",
+   "the new lock on the door"
+  ],
+  "notes": "This is the one that actually forced the change, so I want to slow down here. Our watchman knows exactly one way to open a lock, and that is a password. Partners are modernizing their security, and when Centene moved to a key-based sign-in the watchman did not get slower, he simply could not get in at all. That is zero files, not late files. If anyone asks: that is SSH key authentication, which the legacy sweeper does not support."
+ },
+ {
+  "title": "Enter the doorbell",
+  "bullets": [
+   "The file arrives. The bell rings. We go get that one file.",
+   "Every partner gets their own doorbell.",
+   "Each doorbell can have its own kind of lock.",
+   "No route. No empty stops. No waiting for the hour."
+  ],
+  "text": [
+   "This is what Globalscape gives us.",
+   "the file lands",
+   "right away",
+   "us"
+  ],
+  "notes": "So here is the doorbell. Instead of one guard driving a route, every mailbox gets a bell wired straight through to our office. A file lands, the bell rings, and we go get that one file right then, and nothing else. Every partner gets their own doorbell with whatever kind of lock they want on their door, so nobody is stuck with our one key. Under the hood this is Globalscape EFT with an event rule per partner instead of one hourly sweep."
+ },
+ {
+  "title": "Side by side",
+  "bullets": [],
+  "text": [
+   "What starts it",
+   "The clock",
+   "The file showing up",
+   "How many at once",
+   "Everyone, in one big pass",
+   "Just that one partner",
+   "If one gets stuck",
+   "The whole line waits",
+   "Only that one is affected",
+   "Kinds of locks it opens",
+   "One",
+   "As many as we need",
+   "Where he lives",
+   "An old machine in our building",
+   "A modern, backed-up system in the cloud",
+   "If he gets sick",
+   "Everything stops",
+   "A twin picks up instantly",
+   "Night Watchman (today)",
+   "Doorbell (Globalscape)"
+  ],
+  "notes": "This is the whole talk on one slide, so I will not read it to you. Left is the watchman, right is the doorbell. The row I would point at is 'if one gets stuck', because today one problem partner slows down everybody, and with doorbells it stays contained to that one partner. The bottom two rows are the boring but important ones: this moves off an aging box in our building onto an Azure-hosted, high-availability pair."
+ },
+ {
+  "title": "It already works",
+  "bullets": [],
+  "text": [
+   "These partners are on a doorbell today \u2014 not a plan, a fact.",
+   "Centene",
+   "Molina",
+   "Verda",
+   "Imperial Health",
+   "VillageCareMAX",
+   "VIVA Health",
+   "Files are landing correctly. No issues reported."
+  ],
+  "notes": "This part is a report, not a proposal. Six partners are already running through doorbells today: Centene, Molina, Verda, Imperial Health, VillageCareMAX and VIVA Health. Files are landing correctly and we have had no issues reported back from any of them. The one I would call out again is Centene, because that is the partner that could not work at all before, and it is working now."
+ },
+ {
+  "title": "The honest part",
+  "bullets": [
+   "Doorbell files don\u2019t show up on the old to-do list yet.",
+   "So we watch for the doorbell\u2019s email instead.",
+   "It\u2019s a temporary step while we connect the two."
+  ],
+  "text": [
+   "Worth saying out loud. Then we move on.",
+   "The doorbell",
+   "The old to-do list",
+   "not yet",
+   "for now, we watch this email"
+  ],
+  "notes": "One honest trade-off and then I will move on. Files that come in through a doorbell do not post to the old tracking list yet, so the team watches the notification email instead of the old report. It is a manual step, I do not love it, and it is temporary while we wire the two sides together. I would rather you hear that from me now than find it later. The detail is that the Globalscape side does not write back to the inboundmanager table yet."
+ },
+ {
+  "title": "Where this goes",
+  "bullets": [
+   "Swap mailboxes for doorbells, one partner at a time.",
+   "Eventually the watchman retires.",
+   "Fewer wasted trips. Faster files. Locks we can actually open."
+  ],
+  "text": [
+   "\u201cWe\u2019re not replacing a person.\nWe\u2019re replacing a route.\u201d",
+   "one partner at a time"
+  ],
+  "notes": "Where this goes is pretty simple. We keep swapping mailboxes for doorbells, one partner at a time, starting with the ones on the Fitness list, and eventually the watchman has nothing left on his route and he retires. What we get out of it is fewer wasted trips, files that arrive when they arrive instead of on the hour, and the important one, locks we can actually open as partners keep modernizing. We are not replacing a person, we are replacing a route. Happy to take questions."
+ }
+]
